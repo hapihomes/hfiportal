@@ -1,6 +1,6 @@
 {
     'name': 'Dispatch Delivery Receipt',
-    'version': '19.0.1.10.1',
+    'version': '19.0.1.10.2',
     'category': 'Inventory/Delivery',
     'summary': 'Dispatch Delivery Receipt (DDR) sheet populated from delivery orders and Fleet',
     'depends': ['stock', 'sale_stock', 'fleet', 'hr', 'account'],
