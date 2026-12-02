@@ -67,17 +67,21 @@ class DispatchReceipt(models.Model):
     region_ids = fields.Many2many(
         'dispatch.region', string='Region', compute='_compute_region_ids',
         help='Region of the customer delivery locations, assigned automatically.')
+    rate_basis_id = fields.Many2one(
+        'dispatch.incentive.rate', string='Rates Based On',
+        compute='_compute_rate_basis',
+        help='The farthest delivery area of the trip. Its driver and helper rates are applied.')
     rate_manual = fields.Boolean(
         string='Manual Rate',
         help='Tick to type the driver/helper rate yourself. Untick to go back to the rate table.')
     driver_rate = fields.Monetary(
         string="Driver's Incentive Rate", compute='_compute_incentive_rates',
         store=True, readonly=False,
-        help='Highest driver rate among the delivery areas of this trip.')
+        help="Driver rate of the farthest delivery area of this trip.")
     helper_rate = fields.Monetary(
         string="Helper's Incentive Rate", compute='_compute_incentive_rates',
         store=True, readonly=False,
-        help='Highest helper rate among the delivery areas of this trip (per helper).')
+        help='Helper rate of the farthest delivery area of this trip (per helper).')
     unmatched_areas = fields.Char(
         string='Areas Without Rate', compute='_compute_unmatched_areas')
 
@@ -174,18 +178,27 @@ class DispatchReceipt(models.Model):
             rec.unmatched_areas = ', '.join(sorted({
                 l.location or l.client_name or l.picking_id.name for l in missing})) or False
 
-    @api.depends('delivery_area_ids', 'delivery_area_ids.driver_rate',
+    @api.depends('delivery_area_ids', 'delivery_area_ids.distance_km',
+                 'delivery_area_ids.rate_days', 'delivery_area_ids.driver_rate',
+                 'delivery_area_ids.helper_rate')
+    def _compute_rate_basis(self):
+        for rec in self:
+            rec.rate_basis_id = rec.delivery_area_ids._farthest()
+
+    @api.depends('delivery_area_ids', 'delivery_area_ids.distance_km',
+                 'delivery_area_ids.rate_days', 'delivery_area_ids.driver_rate',
                  'delivery_area_ids.helper_rate', 'state', 'rate_manual')
     def _compute_incentive_rates(self):
         for rec in self:
-            rates = rec.delivery_area_ids
             if rec.rate_manual or (rec.id and rec.state in ('confirmed', 'done')):
                 # keep a manually typed rate, or the rate that applied when the truck left
                 rec.driver_rate = rec.driver_rate
                 rec.helper_rate = rec.helper_rate
                 continue
-            rec.driver_rate = max(rates.mapped('driver_rate'), default=0.0)
-            rec.helper_rate = max(rates.mapped('helper_rate'), default=0.0)
+            # both rates come from the farthest area of the trip
+            farthest = rec.delivery_area_ids._farthest()
+            rec.driver_rate = farthest.driver_rate
+            rec.helper_rate = farthest.helper_rate
 
     @api.depends('helper_1_id', 'helper_2_id')
     def _compute_helper_names(self):

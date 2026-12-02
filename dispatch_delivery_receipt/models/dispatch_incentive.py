@@ -46,11 +46,24 @@ class DispatchIncentiveRate(models.Model):
     helper_rate = fields.Monetary(string="Helper's Incentive Rate")
     rate_days = fields.Integer(string='Rate (Days)', default=1)
     rate_label = fields.Char(string='Rate', compute='_compute_rate_label')
+    distance_km = fields.Float(
+        string='Distance (km)',
+        help='Distance from the warehouse. On trips with several areas, the area with the '
+             'largest distance is treated as the farthest. Leave blank to fall back on the '
+             'number of rate days and then the driver rate.')
     aliases = fields.Char(
         string='Also Matches',
         help='Comma-separated province/city names that should use this rate, '
              'e.g. "Quezon, Lucena City". Matched against the customer address.')
     active = fields.Boolean(default=True)
+
+    def _farthest(self):
+        """The farthest area of a set: largest distance, then longest rate
+        (days), then highest driver rate, then highest helper rate."""
+        if not self:
+            return self.browse()
+        return max(self, key=lambda r: (
+            r.distance_km, r.rate_days, r.driver_rate, r.helper_rate, -r.id))
 
     @api.model
     def _build_match_map(self, company):

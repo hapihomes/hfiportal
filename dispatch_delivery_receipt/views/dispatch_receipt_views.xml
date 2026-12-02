@@ -67,6 +67,7 @@
                             <field name="rate_manual" readonly="state != 'draft'"/>
                             <field name="driver_rate" readonly="state != 'draft' or not rate_manual"/>
                             <field name="helper_rate" readonly="state != 'draft' or not rate_manual"/>
+                            <field name="rate_basis_id" invisible="rate_manual or not rate_basis_id"/>
                         </group>
                     </group>
                     <notebook>
@@ -113,8 +114,9 @@
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer">
-                                <field name="driver_rate" string="Driver (highest rate)" readonly="1"/>
-                                <field name="helper_rate" string="Helper (highest rate, each)" readonly="1"/>
+                                <field name="rate_basis_id" readonly="1"/>
+                                <field name="driver_rate" string="Driver (farthest area)" readonly="1"/>
+                                <field name="helper_rate" string="Helper (farthest area, each)" readonly="1"/>
                             </group>
                         </page>
                         <page string="Signatories" name="signatories">
