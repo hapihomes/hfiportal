@@ -64,6 +64,9 @@ class DispatchReceipt(models.Model):
         compute='_compute_delivery_area_ids', store=True, readonly=False,
         help='Selected from the incentive locations. Filled in automatically from the '
              'customers on the delivery rows, and can be changed manually.')
+    region_ids = fields.Many2many(
+        'dispatch.region', string='Region', compute='_compute_region_ids',
+        help='Regions of the selected delivery areas, assigned automatically.')
     rate_manual = fields.Boolean(
         string='Manual Rate',
         help='Tick to type the driver/helper rate yourself. Untick to go back to the rate table.')
@@ -145,11 +148,18 @@ class DispatchReceipt(models.Model):
                 continue
             rec.delivery_area_ids = rec.line_ids.incentive_rate_id
 
-    @api.depends('delivery_area_ids.name', 'line_ids.location')
+    @api.depends('delivery_area_ids.region_id')
+    def _compute_region_ids(self):
+        for rec in self:
+            rec.region_ids = rec.delivery_area_ids.region_id
+
+    @api.depends('delivery_area_ids.name', 'delivery_area_ids.region_id.name', 'line_ids.location')
     def _compute_delivery_area(self):
         for rec in self:
             if rec.delivery_area_ids:
-                names = [n.upper() for n in rec.delivery_area_ids.mapped('name')]
+                names = [
+                    '%s (%s)' % (a.name.upper(), a.region_id.name) if a.region_id else a.name.upper()
+                    for a in rec.delivery_area_ids]
             else:
                 names = []
                 for loc in rec.line_ids.mapped('location'):

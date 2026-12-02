@@ -25,6 +25,19 @@
         </field>
     </record>
 
+    <!-- Delivery area/region resolved from the contact's address -->
+    <record id="view_partner_form_dispatch_area" model="ir.ui.view">
+        <field name="name">res.partner.form.dispatch.area</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="dispatch_area_id" readonly="1"/>
+                <field name="dispatch_region_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- "Action" menu entry on the delivery order list/form -->
     <record id="action_server_create_dispatch" model="ir.actions.server">
         <field name="name">Create Dispatch Receipt</field>
