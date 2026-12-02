@@ -78,6 +78,8 @@
                                     <field name="location"/>
                                     <field name="partner_id" column_invisible="True"/>
                                     <field name="client_name"/>
+                                    <field name="tag_ids" widget="many2many_tags"
+                                           options="{'color_field': 'color'}" required="1"/>
                                     <field name="remarks"/>
                                 </list>
                             </field>
@@ -107,6 +109,29 @@
         <field name="res_model">dispatch.receipt</field>
         <field name="view_mode">list,form</field>
     </record>
+
+    <record id="view_dispatch_tag_list" model="ir.ui.view">
+        <field name="name">dispatch.tag.list</field>
+        <field name="model">dispatch.tag</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dispatch_tag" model="ir.actions.act_window">
+        <field name="name">Dispatch Tags</field>
+        <field name="res_model">dispatch.tag</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_dispatch_tag"
+              name="Dispatch Tags"
+              parent="stock.menu_stock_config_settings"
+              action="action_dispatch_tag"
+              sequence="90"/>
 
     <menuitem id="menu_dispatch_receipt"
               name="Dispatch Receipts"

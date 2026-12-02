@@ -14,6 +14,7 @@
                 <field name="si_ref"/>
                 <field name="asr_ref"/>
                 <field name="client_name"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                 <field name="location"/>
                 <field name="driver_name"/>
                 <field name="truck_plate"/>
@@ -36,6 +37,7 @@
                 <field name="asr_ref"/>
                 <field name="client_name"/>
                 <field name="location"/>
+                <field name="tag_ids" string="Company"/>
                 <field name="driver_name"/>
                 <field name="truck_plate"/>
                 <field name="dispatch_id" string="Control #"/>

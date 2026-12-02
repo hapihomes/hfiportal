@@ -43,6 +43,9 @@ class DispatchReceiptLine(models.Model):
         string='Client Name', compute='_compute_client_name', store=True, readonly=False)
     location = fields.Char(
         string='Location', compute='_compute_location', store=True, readonly=False)
+    tag_ids = fields.Many2many(
+        'dispatch.tag', string='Company',
+        help='Dispatch tags for this delivery. At least one is required before the dispatch is released.')
     remarks = fields.Char()
 
     def action_open_dispatch(self):

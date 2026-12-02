@@ -155,6 +155,11 @@ class DispatchReceipt(models.Model):
         for rec in self:
             if not rec.line_ids:
                 raise UserError(_('Add at least one delivery order before dispatching.'))
+            untagged = rec.line_ids.filtered(lambda l: not l.tag_ids)
+            if untagged:
+                raise UserError(_(
+                    'Please add a tag (Company) on every delivery row. Missing on: %s',
+                    ', '.join(untagged.mapped('tr_dr'))))
         self.state = 'confirmed'
 
     def action_done(self):
