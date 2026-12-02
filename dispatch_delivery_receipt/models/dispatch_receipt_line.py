@@ -24,7 +24,8 @@ class DispatchReceiptLine(models.Model):
     picking_id = fields.Many2one(
         'stock.picking', string='TR/DR#', required=True,
         domain="[('picking_type_code', '=', 'outgoing'), ('state', 'not in', ('draft', 'cancel'))]")
-    tr_dr = fields.Char(string='TR#', compute='_compute_tr_dr', store=True)
+    tr_dr = fields.Char(
+        string='TR#', compute='_compute_tr_dr', search='_search_tr_dr')
 
     # Stored mirrors of the dispatch header, used by the reporting views
     date = fields.Date(related='dispatch_id.date', string='Delivery Date', store=True)
@@ -70,11 +71,25 @@ class DispatchReceiptLine(models.Model):
             'target': 'current',
         }
 
-    @api.depends('picking_id.tr_number', 'picking_id.name')
+    @api.depends('picking_id.sale_id')
     def _compute_tr_dr(self):
+        """TR# = number(s) of the posted customer invoice(s) of the sale order.
+
+        Not stored on purpose: invoices are usually posted after the dispatch
+        is created, so it is read live and is never stale."""
         for line in self:
-            # manual TR # entered on the delivery order; fall back to its name
-            line.tr_dr = line.picking_id.tr_number or line.picking_id.name
+            invoices = line.picking_id.sale_id.invoice_ids.filtered(
+                lambda m: m.move_type == 'out_invoice' and m.state == 'posted')
+            line.tr_dr = ', '.join(sorted(n for n in invoices.mapped('name') if n)) or False
+
+    def _search_tr_dr(self, operator, value):
+        if operator in ('in', 'not in') or not isinstance(value, str):
+            return [('id', '=', False)]
+        moves = self.env['account.move'].search([
+            ('move_type', '=', 'out_invoice'), ('state', '=', 'posted'),
+            ('name', operator, value)])
+        sales = moves.line_ids.sale_line_ids.order_id
+        return [('picking_id.sale_id', 'in', sales.ids)]
 
     @api.depends('picking_id.si_number')
     def _compute_si_ref(self):

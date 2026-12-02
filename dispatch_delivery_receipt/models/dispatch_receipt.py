@@ -159,7 +159,7 @@ class DispatchReceipt(models.Model):
             if untagged:
                 raise UserError(_(
                     'Please add a tag (Company) on every delivery row. Missing on: %s',
-                    ', '.join(untagged.mapped('tr_dr'))))
+                    ', '.join(untagged.mapped('picking_id.name'))))
         self.state = 'confirmed'
 
     def action_done(self):

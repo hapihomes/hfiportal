@@ -49,8 +49,9 @@ The **Control #** (format `MMYY-###`, e.g. `1126-017`) is generated on save.
 ### Step 4 – Review the lines (Deliveries tab)
 | Column | Source |
 |---|---|
-| TR/DR# | Delivery order name |
-| SI# | Linked sale order reference |
+| TR# | Number of the posted customer invoice(s) of the delivery's sale order (blank until the invoice is posted) |
+| SI# | Typed in manually on the delivery order |
+| ASR# | Typed in manually on the delivery order |
 | Location | Customer city, normalized so the same area always reads identically |
 | Client Name | Customer on the delivery order |
 | Remarks | Optional, typed in |
