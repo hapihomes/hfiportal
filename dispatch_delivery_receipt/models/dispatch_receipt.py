@@ -58,9 +58,12 @@ class DispatchReceipt(models.Model):
 
     # Incentives, looked up from the rate table by the delivery areas
     currency_id = fields.Many2one(related='company_id.currency_id')
-    incentive_rate_ids = fields.Many2many(
-        'dispatch.incentive.rate', string='Incentive Rates',
-        compute='_compute_incentive_rates')
+    delivery_area_ids = fields.Many2many(
+        'dispatch.incentive.rate', 'dispatch_receipt_incentive_area_rel',
+        'dispatch_id', 'rate_id', string='Delivery Area',
+        compute='_compute_delivery_area_ids', store=True, readonly=False,
+        help='Selected from the incentive locations. Filled in automatically from the '
+             'customers on the delivery rows, and can be changed manually.')
     rate_manual = fields.Boolean(
         string='Manual Rate',
         help='Tick to type the driver/helper rate yourself. Untick to go back to the rate table.')
@@ -73,11 +76,11 @@ class DispatchReceipt(models.Model):
         store=True, readonly=False,
         help='Highest helper rate among the delivery areas of this trip (per helper).')
     unmatched_areas = fields.Char(
-        string='Areas Without Rate', compute='_compute_incentive_rates')
+        string='Areas Without Rate', compute='_compute_unmatched_areas')
 
+    # Text version of the selected areas, used on the printout and in lists
     delivery_area = fields.Char(
-        string='Delivery Area', compute='_compute_delivery_area',
-        store=True, readonly=False)
+        string='Delivery Area (text)', compute='_compute_delivery_area', store=True)
 
     line_ids = fields.One2many('dispatch.receipt.line', 'dispatch_id', string='Deliveries')
 
@@ -134,25 +137,38 @@ class DispatchReceipt(models.Model):
             elif not rec.driver_name:
                 rec.driver_name = False
 
-    @api.depends('line_ids.location')
+    @api.depends('line_ids.incentive_rate_id', 'state')
+    def _compute_delivery_area_ids(self):
+        for rec in self:
+            if rec.id and rec.state in ('confirmed', 'done'):
+                rec.delivery_area_ids = rec.delivery_area_ids  # frozen once dispatched
+                continue
+            rec.delivery_area_ids = rec.line_ids.incentive_rate_id
+
+    @api.depends('delivery_area_ids.name', 'line_ids.location')
     def _compute_delivery_area(self):
         for rec in self:
-            areas = []
-            for loc in rec.line_ids.mapped('location'):
-                if loc and loc not in areas:
-                    areas.append(loc)
-            rec.delivery_area = ' / '.join(areas) if areas else False
+            if rec.delivery_area_ids:
+                names = [n.upper() for n in rec.delivery_area_ids.mapped('name')]
+            else:
+                names = []
+                for loc in rec.line_ids.mapped('location'):
+                    if loc and loc not in names:
+                        names.append(loc)
+            rec.delivery_area = ' / '.join(names) if names else False
 
-    @api.depends('line_ids.incentive_rate_id', 'line_ids.incentive_rate_id.driver_rate',
-                 'line_ids.incentive_rate_id.helper_rate', 'line_ids.location', 'state',
-                 'rate_manual')
-    def _compute_incentive_rates(self):
+    @api.depends('line_ids.incentive_rate_id', 'line_ids.location')
+    def _compute_unmatched_areas(self):
         for rec in self:
-            rates = rec.line_ids.incentive_rate_id
-            rec.incentive_rate_ids = rates
             missing = rec.line_ids.filtered(lambda l: not l.incentive_rate_id)
             rec.unmatched_areas = ', '.join(sorted({
                 l.location or l.client_name or l.picking_id.name for l in missing})) or False
+
+    @api.depends('delivery_area_ids', 'delivery_area_ids.driver_rate',
+                 'delivery_area_ids.helper_rate', 'state', 'rate_manual')
+    def _compute_incentive_rates(self):
+        for rec in self:
+            rates = rec.delivery_area_ids
             if rec.rate_manual or (rec.id and rec.state in ('confirmed', 'done')):
                 # keep a manually typed rate, or the rate that applied when the truck left
                 rec.driver_rate = rec.driver_rate

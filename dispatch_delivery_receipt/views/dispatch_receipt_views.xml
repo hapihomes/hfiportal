@@ -52,6 +52,11 @@
                                    options="{'no_create': True}"/>
                             <field name="helper_2_id" readonly="state != 'draft'"
                                    options="{'no_create': True}"/>
+                            <field name="carrier_name"/>
+                            <field name="delivery_area_ids" widget="many2many_tags"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="Truck">
                             <field name="truck_plate" readonly="state != 'draft'"/>
@@ -63,11 +68,6 @@
                             <field name="rate_manual" readonly="state != 'draft'"/>
                             <field name="driver_rate" readonly="state != 'draft' or not rate_manual"/>
                             <field name="helper_rate" readonly="state != 'draft' or not rate_manual"/>
-                        </group>
-                        <group>
-                            <field name="carrier_name"/>
-                            <field name="delivery_area"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
                     <notebook>
@@ -103,7 +103,7 @@
                                 Pick the Incentive Area on the delivery row, or add the
                                 location/alias in Inventory &gt; Delivery &gt; Drivers and Helpers Incentives.
                             </div>
-                            <field name="incentive_rate_ids" readonly="1">
+                            <field name="delivery_area_ids" readonly="1">
                                 <list>
                                     <field name="region_id"/>
                                     <field name="name"/>
