@@ -60,8 +60,9 @@
                             <field name="odometer_departure"/>
                             <field name="odometer_arrival"/>
                             <field name="currency_id" invisible="1"/>
-                            <field name="driver_rate"/>
-                            <field name="helper_rate"/>
+                            <field name="rate_manual" readonly="state != 'draft'"/>
+                            <field name="driver_rate" readonly="state != 'draft' or not rate_manual"/>
+                            <field name="helper_rate" readonly="state != 'draft' or not rate_manual"/>
                         </group>
                         <group>
                             <field name="carrier_name"/>
@@ -113,8 +114,8 @@
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer">
-                                <field name="driver_rate" string="Driver (highest rate)"/>
-                                <field name="helper_rate" string="Helper (highest rate, each)"/>
+                                <field name="driver_rate" string="Driver (highest rate)" readonly="1"/>
+                                <field name="helper_rate" string="Helper (highest rate, each)" readonly="1"/>
                             </group>
                         </page>
                         <page string="Signatories" name="signatories">

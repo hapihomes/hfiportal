@@ -61,12 +61,17 @@ class DispatchReceipt(models.Model):
     incentive_rate_ids = fields.Many2many(
         'dispatch.incentive.rate', string='Incentive Rates',
         compute='_compute_incentive_rates')
+    rate_manual = fields.Boolean(
+        string='Manual Rate',
+        help='Tick to type the driver/helper rate yourself. Untick to go back to the rate table.')
     driver_rate = fields.Monetary(
         string="Driver's Incentive Rate", compute='_compute_incentive_rates',
-        store=True, help='Highest driver rate among the delivery areas of this trip.')
+        store=True, readonly=False,
+        help='Highest driver rate among the delivery areas of this trip.')
     helper_rate = fields.Monetary(
         string="Helper's Incentive Rate", compute='_compute_incentive_rates',
-        store=True, help='Highest helper rate among the delivery areas of this trip (per helper).')
+        store=True, readonly=False,
+        help='Highest helper rate among the delivery areas of this trip (per helper).')
     unmatched_areas = fields.Char(
         string='Areas Without Rate', compute='_compute_incentive_rates')
 
@@ -139,7 +144,8 @@ class DispatchReceipt(models.Model):
             rec.delivery_area = ' / '.join(areas) if areas else False
 
     @api.depends('line_ids.incentive_rate_id', 'line_ids.incentive_rate_id.driver_rate',
-                 'line_ids.incentive_rate_id.helper_rate', 'line_ids.location', 'state')
+                 'line_ids.incentive_rate_id.helper_rate', 'line_ids.location', 'state',
+                 'rate_manual')
     def _compute_incentive_rates(self):
         for rec in self:
             rates = rec.line_ids.incentive_rate_id
@@ -147,8 +153,8 @@ class DispatchReceipt(models.Model):
             missing = rec.line_ids.filtered(lambda l: not l.incentive_rate_id)
             rec.unmatched_areas = ', '.join(sorted({
                 l.location or l.client_name or l.picking_id.name for l in missing})) or False
-            if rec.state in ('confirmed', 'done') and rec.id:
-                # keep the rate that applied when the truck left
+            if rec.rate_manual or (rec.id and rec.state in ('confirmed', 'done')):
+                # keep a manually typed rate, or the rate that applied when the truck left
                 rec.driver_rate = rec.driver_rate
                 rec.helper_rate = rec.helper_rate
                 continue
