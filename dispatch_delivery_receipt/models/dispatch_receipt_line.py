@@ -24,9 +24,11 @@ class DispatchReceiptLine(models.Model):
     picking_id = fields.Many2one(
         'stock.picking', string='TR/DR#', required=True,
         domain="[('picking_type_code', '=', 'outgoing'), ('state', 'not in', ('draft', 'cancel'))]")
-    tr_dr = fields.Char(string='TR/DR#', related='picking_id.name')
+    tr_dr = fields.Char(string='TR#', compute='_compute_tr_dr')
     si_ref = fields.Char(
         string='SI#', compute='_compute_si_ref', store=True, readonly=False)
+    asr_ref = fields.Char(
+        string='ASR#', compute='_compute_asr_ref', store=True, readonly=False)
     partner_id = fields.Many2one(
         'res.partner', string='Customer',
         compute='_compute_partner_id', store=True, readonly=False)
@@ -36,10 +38,21 @@ class DispatchReceiptLine(models.Model):
         string='Location', compute='_compute_location', store=True, readonly=False)
     remarks = fields.Char()
 
-    @api.depends('picking_id.sale_id.name')
+    @api.depends('picking_id.tr_number', 'picking_id.name')
+    def _compute_tr_dr(self):
+        for line in self:
+            # manual TR # entered on the delivery order; fall back to its name
+            line.tr_dr = line.picking_id.tr_number or line.picking_id.name
+
+    @api.depends('picking_id.si_number')
     def _compute_si_ref(self):
         for line in self:
-            line.si_ref = line.picking_id.sale_id.name or False
+            line.si_ref = line.picking_id.si_number or False
+
+    @api.depends('picking_id.asr_number')
+    def _compute_asr_ref(self):
+        for line in self:
+            line.asr_ref = line.picking_id.asr_number or False
 
     @api.depends('picking_id.partner_id')
     def _compute_partner_id(self):

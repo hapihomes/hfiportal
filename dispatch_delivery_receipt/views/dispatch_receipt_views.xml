@@ -48,7 +48,10 @@
                             <field name="driver_id" readonly="state != 'draft'"/>
                             <field name="driver_name" readonly="state != 'draft'"/>
                             <field name="driver_phone" readonly="state != 'draft'"/>
-                            <field name="helper_names" readonly="state != 'draft'"/>
+                            <field name="helper_1_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="helper_2_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
                         </group>
                         <group string="Truck">
                             <field name="truck_plate" readonly="state != 'draft'"/>
@@ -69,7 +72,9 @@
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="picking_id"/>
+                                    <field name="tr_dr"/>
                                     <field name="si_ref"/>
+                                    <field name="asr_ref"/>
                                     <field name="location"/>
                                     <field name="partner_id" column_invisible="True"/>
                                     <field name="client_name"/>
@@ -80,6 +85,7 @@
                                 <field name="total_customers"/>
                                 <field name="total_pickings"/>
                                 <field name="total_si"/>
+                                <field name="total_asr"/>
                             </group>
                         </page>
                         <page string="Signatories" name="signatories">

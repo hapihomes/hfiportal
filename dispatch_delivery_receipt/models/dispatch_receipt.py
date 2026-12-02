@@ -35,7 +35,14 @@ class DispatchReceipt(models.Model):
     driver_phone = fields.Char(
         string='Driver Contact', compute='_compute_driver_phone',
         store=True, readonly=False)
-    helper_names = fields.Char(string='Delivery Helper(s)')
+    helper_1_id = fields.Many2one(
+        'hr.employee', string='Helper 1',
+        domain="[('department_id.name', 'ilike', 'Warehouse')]")
+    helper_2_id = fields.Many2one(
+        'hr.employee', string='Helper 2',
+        domain="[('department_id.name', 'ilike', 'Warehouse')]")
+    helper_names = fields.Char(
+        string='Delivery Helper(s)', compute='_compute_helper_names')
 
     # Truck details pulled from Fleet (editable for third-party trucks)
     truck_plate = fields.Char(
@@ -64,6 +71,7 @@ class DispatchReceipt(models.Model):
     total_customers = fields.Integer(compute='_compute_totals')
     total_pickings = fields.Integer(string='Qty of TR/DR', compute='_compute_totals')
     total_si = fields.Integer(string='Qty of SI', compute='_compute_totals')
+    total_asr = fields.Integer(string='Total # of ASR', compute='_compute_totals')
 
     @api.depends('vehicle_id.driver_id')
     def _compute_driver_id(self):
@@ -116,9 +124,17 @@ class DispatchReceipt(models.Model):
                     areas.append(loc)
             rec.delivery_area = ' / '.join(areas) if areas else False
 
-    @api.depends('line_ids.partner_id', 'line_ids.picking_id', 'line_ids.si_ref')
+    @api.depends('helper_1_id', 'helper_2_id')
+    def _compute_helper_names(self):
+        for rec in self:
+            rec.helper_names = ' / '.join(
+                (rec.helper_1_id | rec.helper_2_id).mapped('name')) or False
+
+    @api.depends('line_ids.partner_id', 'line_ids.picking_id',
+                 'line_ids.si_ref', 'line_ids.asr_ref')
     def _compute_totals(self):
         for rec in self:
+            rec.total_asr = len(rec.line_ids.filtered('asr_ref'))
             rec.total_customers = len(rec.line_ids.mapped('partner_id'))
             rec.total_pickings = len(rec.line_ids.filtered('picking_id'))
             rec.total_si = len(rec.line_ids.filtered('si_ref'))

@@ -95,7 +95,7 @@
                                     <td/><td/>
                                     <td class="center"><t t-esc="l.tr_dr"/></td>
                                     <td class="center"><t t-esc="l.si_ref"/></td>
-                                    <td/><td/>
+                                    <td class="center"><t t-esc="l.asr_ref"/></td><td/>
                                     <td class="center"><t t-esc="l.location"/></td>
                                     <td class="center"><t t-esc="l.client_name"/></td>
                                     <td/><td/>
@@ -114,7 +114,7 @@
                             <td>TOTAL CUSTOMER: <t t-esc="o.total_customers"/></td>
                             <td>QTY OF TR/DR: <t t-esc="o.total_pickings"/></td>
                             <td>QTY OF SI: <t t-esc="o.total_si"/></td>
-                            <td>TOTAL # OF ASR: ____</td>
+                            <td>TOTAL # OF ASR: <t t-esc="o.total_asr"/></td>
                             <td>DROP's: <t t-esc="o.total_customers"/></td>
                         </tr>
                     </table>
