@@ -42,7 +42,12 @@
                 <div class="ddr page">
                     <table class="noborder">
                         <tr>
-                            <td style="width:20%"><b><t t-esc="o.company_id.name"/></b></td>
+                            <td style="width:20%">
+                                <img t-if="o.company_id.logo"
+                                     t-att-src="image_data_uri(o.company_id.logo)"
+                                     alt="Logo" style="max-height:55px; max-width:170px;"/>
+                                <b t-else=""><t t-esc="o.company_id.name"/></b>
+                            </td>
                             <td class="title">DISPATCH DELIVERY RECEIPT</td>
                             <td style="width:22%; text-align:right;">
                                 Control #: <span class="bold" style="font-size:13pt;"><t t-esc="o.name"/></span><br/>
@@ -53,22 +58,27 @@
 
                     <table style="margin-top:4px;">
                         <tr>
-                            <td style="width:15%">DELIVERY DATE:</td>
-                            <td class="bold" style="width:35%"><span t-field="o.date" t-options='{"format": "MMMM dd, yyyy"}'/></td>
-                            <td style="width:15%">DRIVER'S NAME:</td>
-                            <td class="bold"><t t-esc="o.driver_name"/></td>
+                            <td style="width:12%">DELIVERY DATE:</td>
+                            <td class="bold" style="width:23%"><span t-field="o.date" t-options='{"format": "MMMM dd, yyyy"}'/></td>
+                            <td style="width:12%">DRIVER'S NAME:</td>
+                            <td class="bold" style="width:23%"><t t-esc="o.driver_name"/></td>
+                            <td style="width:12%">DRIVER RATE:</td>
+                            <td class="bold" style="width:18%"><span t-field="o.driver_rate"/></td>
                         </tr>
                         <tr>
                             <td>DELIVERY AREA:</td>
                             <td class="bold"><t t-esc="o.delivery_area"/></td>
                             <td>DELIVERY HELPER:</td>
                             <td class="bold"><t t-esc="o.helper_names"/></td>
+                            <td>HELPER RATE:</td>
+                            <td class="bold"><span t-field="o.helper_rate"/></td>
                         </tr>
                         <tr>
                             <td>TRUCK / PLATE NO.:</td>
                             <td class="bold"><t t-esc="o.truck_model"/> <t t-if="o.truck_plate">- <t t-esc="o.truck_plate"/></t></td>
                             <td>DRIVER CONTACT:</td>
                             <td class="bold"><t t-esc="o.driver_phone"/></td>
+                            <td/><td/>
                         </tr>
                     </table>
 
@@ -137,7 +147,7 @@
                         responsibilidad na ito ay maibalik ng kumpleto at ang halaga ng nagastos ay tutugma sa halaga ng maibabalik na sukli sa
                         loob ng 24 na oras pagbalik ko sa warehouse.
                     </div>
-                    <div style="margin-top:4px; font-style:italic;">
+                    <div style="margin-top:4px; font-style:italic; font-size:13px; font-weight:bold;">
                         NOTE: PLEASE FILL OUT TIME IN &amp; OUT, TIME OF ARRIVAL &amp; ALL DOCS RECEIVED BY. THANK YOU FOR YOUR COOPERATION.
                     </div>
                 </div>
