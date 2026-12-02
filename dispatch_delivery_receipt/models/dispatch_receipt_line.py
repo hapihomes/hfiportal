@@ -24,7 +24,14 @@ class DispatchReceiptLine(models.Model):
     picking_id = fields.Many2one(
         'stock.picking', string='TR/DR#', required=True,
         domain="[('picking_type_code', '=', 'outgoing'), ('state', 'not in', ('draft', 'cancel'))]")
-    tr_dr = fields.Char(string='TR#', compute='_compute_tr_dr')
+    tr_dr = fields.Char(string='TR#', compute='_compute_tr_dr', store=True)
+
+    # Stored mirrors of the dispatch header, used by the reporting views
+    date = fields.Date(related='dispatch_id.date', string='Delivery Date', store=True)
+    state = fields.Selection(related='dispatch_id.state', string='Status', store=True)
+    driver_name = fields.Char(related='dispatch_id.driver_name', string='Driver', store=True)
+    truck_plate = fields.Char(related='dispatch_id.truck_plate', string='Plate No.', store=True)
+    company_id = fields.Many2one(related='dispatch_id.company_id', store=True)
     si_ref = fields.Char(
         string='SI#', compute='_compute_si_ref', store=True, readonly=False)
     asr_ref = fields.Char(
