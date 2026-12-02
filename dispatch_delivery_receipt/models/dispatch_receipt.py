@@ -61,12 +61,12 @@ class DispatchReceipt(models.Model):
     delivery_area_ids = fields.Many2many(
         'dispatch.incentive.rate', 'dispatch_receipt_incentive_area_rel',
         'dispatch_id', 'rate_id', string='Delivery Area',
-        compute='_compute_delivery_area_ids', store=True, readonly=False,
-        help='Selected from the incentive locations. Filled in automatically from the '
-             'customers on the delivery rows, and can be changed manually.')
+        compute='_compute_delivery_area_ids', store=True,
+        help='Incentive locations of the customers on the delivery rows. To change one, '
+             'pick the Rate Area on the delivery row.')
     region_ids = fields.Many2many(
         'dispatch.region', string='Region', compute='_compute_region_ids',
-        help='Regions of the selected delivery areas, assigned automatically.')
+        help='Region of the customer delivery locations, assigned automatically.')
     rate_manual = fields.Boolean(
         string='Manual Rate',
         help='Tick to type the driver/helper rate yourself. Untick to go back to the rate table.')

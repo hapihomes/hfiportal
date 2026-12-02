@@ -53,10 +53,8 @@
                             <field name="helper_2_id" readonly="state != 'draft'"
                                    options="{'no_create': True}"/>
                             <field name="carrier_name"/>
-                            <field name="delivery_area_ids" widget="many2many_tags"
-                                   readonly="state != 'draft'"
-                                   options="{'no_create': True, 'no_quick_create': True}"/>
-                            <field name="region_ids" widget="many2many_tags" readonly="1"/>
+                            <field name="region_ids" string="Region" widget="many2many_tags"
+                                   readonly="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="Truck">
@@ -81,7 +79,7 @@
                                     <field name="si_ref"/>
                                     <field name="asr_ref"/>
                                     <field name="location"/>
-                                    <field name="incentive_rate_id" optional="show"
+                                    <field name="incentive_rate_id" optional="hide" string="Rate Area"
                                            options="{'no_create': True}"/>
                                     <field name="partner_id" column_invisible="True"/>
                                     <field name="client_name"/>
