@@ -59,6 +59,9 @@
                             <field name="truck_type" readonly="state != 'draft'"/>
                             <field name="odometer_departure"/>
                             <field name="odometer_arrival"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="driver_rate"/>
+                            <field name="helper_rate"/>
                         </group>
                         <group>
                             <field name="carrier_name"/>
@@ -76,6 +79,8 @@
                                     <field name="si_ref"/>
                                     <field name="asr_ref"/>
                                     <field name="location"/>
+                                    <field name="incentive_rate_id" optional="show"
+                                           options="{'no_create': True}"/>
                                     <field name="partner_id" column_invisible="True"/>
                                     <field name="client_name"/>
                                     <field name="tag_ids" widget="many2many_tags"
@@ -88,6 +93,28 @@
                                 <field name="total_pickings"/>
                                 <field name="total_si"/>
                                 <field name="total_asr"/>
+                            </group>
+                        </page>
+                        <page string="Incentive Rates" name="incentives">
+                            <div class="alert alert-warning" role="alert"
+                                 invisible="not unmatched_areas">
+                                No incentive rate found for: <field name="unmatched_areas" class="fw-bold"/>.
+                                Pick the Incentive Area on the delivery row, or add the
+                                location/alias in Inventory &gt; Delivery &gt; Drivers and Helpers Incentives.
+                            </div>
+                            <field name="incentive_rate_ids" readonly="1">
+                                <list>
+                                    <field name="region_id"/>
+                                    <field name="name"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="driver_rate"/>
+                                    <field name="helper_rate"/>
+                                    <field name="rate_label"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="driver_rate" string="Driver (highest rate)"/>
+                                <field name="helper_rate" string="Helper (highest rate, each)"/>
                             </group>
                         </page>
                         <page string="Signatories" name="signatories">

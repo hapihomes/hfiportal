@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dispatch_incentive_rate_list" model="ir.ui.view">
+        <field name="name">dispatch.incentive.rate.list</field>
+        <field name="model">dispatch.incentive.rate</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" default_order="region_id, sequence, id">
+                <field name="sequence" widget="handle"/>
+                <field name="region_id"/>
+                <field name="name"/>
+                <field name="company_id" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="driver_rate" sum="Total"/>
+                <field name="helper_rate" sum="Total"/>
+                <field name="rate_days"/>
+                <field name="rate_label"/>
+                <field name="aliases" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dispatch_incentive_rate_search" model="ir.ui.view">
+        <field name="name">dispatch.incentive.rate.search</field>
+        <field name="model">dispatch.incentive.rate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Location"/>
+                <field name="region_id"/>
+                <filter name="one_day" string="1 Day Rate" domain="[('rate_days', '=', 1)]"/>
+                <filter name="no_rate" string="No Rate Set" domain="[('driver_rate', '=', 0)]"/>
+                <filter name="multi_day" string="Multi-Day Rate" domain="[('rate_days', '&gt;', 1)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_region" string="Region" context="{'group_by': 'region_id'}"/>
+                    <filter name="group_days" string="Rate (Days)" context="{'group_by': 'rate_days'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dispatch_incentive_rate" model="ir.actions.act_window">
+        <field name="name">Drivers and Helpers Incentives</field>
+        <field name="res_model">dispatch.incentive.rate</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_region': 1}</field>
+    </record>
+
+    <record id="view_dispatch_incentive_rule_list" model="ir.ui.view">
+        <field name="name">dispatch.incentive.rule.list</field>
+        <field name="model">dispatch.incentive.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dispatch_incentive_rule" model="ir.actions.act_window">
+        <field name="name">Incentive Guidelines</field>
+        <field name="res_model">dispatch.incentive.rule</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Inventory > Delivery -->
+    <menuitem id="menu_dispatch_delivery_root"
+              name="Delivery"
+              parent="stock.menu_stock_root"
+              sequence="25"/>
+    <menuitem id="menu_dispatch_incentive_rate"
+              name="Drivers and Helpers Incentives"
+              parent="menu_dispatch_delivery_root"
+              action="action_dispatch_incentive_rate"
+              sequence="10"/>
+    <menuitem id="menu_dispatch_incentive_rule"
+              name="Incentive Guidelines"
+              parent="menu_dispatch_delivery_root"
+              action="action_dispatch_incentive_rule"
+              sequence="20"/>
+</odoo>

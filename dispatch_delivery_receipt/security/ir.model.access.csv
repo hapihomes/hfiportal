@@ -5,3 +5,9 @@ access_dispatch_tag_user,dispatch.tag.user,model_dispatch_tag,stock.group_stock_
 access_dispatch_tag_manager,dispatch.tag.manager,model_dispatch_tag,stock.group_stock_manager,1,1,1,1
 access_dispatch_receipt_line_user,dispatch.receipt.line.user,model_dispatch_receipt_line,stock.group_stock_user,1,1,1,1
 access_dispatch_receipt_line_manager,dispatch.receipt.line.manager,model_dispatch_receipt_line,stock.group_stock_manager,1,1,1,1
+access_dispatch_region_user,dispatch.region.user,model_dispatch_region,stock.group_stock_user,1,1,1,0
+access_dispatch_region_manager,dispatch.region.manager,model_dispatch_region,stock.group_stock_manager,1,1,1,1
+access_dispatch_incentive_rate_user,dispatch.incentive.rate.user,model_dispatch_incentive_rate,stock.group_stock_user,1,0,0,0
+access_dispatch_incentive_rate_manager,dispatch.incentive.rate.manager,model_dispatch_incentive_rate,stock.group_stock_manager,1,1,1,1
+access_dispatch_incentive_rule_user,dispatch.incentive.rule.user,model_dispatch_incentive_rule,stock.group_stock_user,1,0,0,0
+access_dispatch_incentive_rule_manager,dispatch.incentive.rule.manager,model_dispatch_incentive_rule,stock.group_stock_manager,1,1,1,1

@@ -56,6 +56,20 @@ class DispatchReceipt(models.Model):
         store=True, readonly=False)
     odometer_arrival = fields.Float(string='Odometer (Arrival)')
 
+    # Incentives, looked up from the rate table by the delivery areas
+    currency_id = fields.Many2one(related='company_id.currency_id')
+    incentive_rate_ids = fields.Many2many(
+        'dispatch.incentive.rate', string='Incentive Rates',
+        compute='_compute_incentive_rates')
+    driver_rate = fields.Monetary(
+        string="Driver's Incentive Rate", compute='_compute_incentive_rates',
+        store=True, help='Highest driver rate among the delivery areas of this trip.')
+    helper_rate = fields.Monetary(
+        string="Helper's Incentive Rate", compute='_compute_incentive_rates',
+        store=True, help='Highest helper rate among the delivery areas of this trip (per helper).')
+    unmatched_areas = fields.Char(
+        string='Areas Without Rate', compute='_compute_incentive_rates')
+
     delivery_area = fields.Char(
         string='Delivery Area', compute='_compute_delivery_area',
         store=True, readonly=False)
@@ -123,6 +137,23 @@ class DispatchReceipt(models.Model):
                 if loc and loc not in areas:
                     areas.append(loc)
             rec.delivery_area = ' / '.join(areas) if areas else False
+
+    @api.depends('line_ids.incentive_rate_id', 'line_ids.incentive_rate_id.driver_rate',
+                 'line_ids.incentive_rate_id.helper_rate', 'line_ids.location', 'state')
+    def _compute_incentive_rates(self):
+        for rec in self:
+            rates = rec.line_ids.incentive_rate_id
+            rec.incentive_rate_ids = rates
+            missing = rec.line_ids.filtered(lambda l: not l.incentive_rate_id)
+            rec.unmatched_areas = ', '.join(sorted({
+                l.location or l.client_name or l.picking_id.name for l in missing})) or False
+            if rec.state in ('confirmed', 'done') and rec.id:
+                # keep the rate that applied when the truck left
+                rec.driver_rate = rec.driver_rate
+                rec.helper_rate = rec.helper_rate
+                continue
+            rec.driver_rate = max(rates.mapped('driver_rate'), default=0.0)
+            rec.helper_rate = max(rates.mapped('helper_rate'), default=0.0)
 
     @api.depends('helper_1_id', 'helper_2_id')
     def _compute_helper_names(self):

@@ -44,10 +44,25 @@ class DispatchReceiptLine(models.Model):
         string='Client Name', compute='_compute_client_name', store=True, readonly=False)
     location = fields.Char(
         string='Location', compute='_compute_location', store=True, readonly=False)
+    incentive_rate_id = fields.Many2one(
+        'dispatch.incentive.rate', string='Incentive Area',
+        compute='_compute_incentive_rate_id', store=True, readonly=False)
     tag_ids = fields.Many2many(
         'dispatch.tag', string='Company',
         help='Dispatch tags for this delivery. At least one is required before the dispatch is released.')
     remarks = fields.Char()
+
+    @api.depends('partner_id.city', 'partner_id.state_id', 'dispatch_id.company_id')
+    def _compute_incentive_rate_id(self):
+        Rate = self.env['dispatch.incentive.rate']
+        maps = {}
+        for line in self:
+            company = line.dispatch_id.company_id or self.env.company
+            if company.id not in maps:
+                maps[company.id] = Rate._build_match_map(company)
+            line.incentive_rate_id = (
+                Rate._match_partner(line.partner_id, maps[company.id])
+                if line.partner_id else False)
 
     def action_open_dispatch(self):
         """Open the full dispatch receipt this transaction belongs to."""
