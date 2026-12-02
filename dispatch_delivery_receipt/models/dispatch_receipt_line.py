@@ -45,6 +45,28 @@ class DispatchReceiptLine(models.Model):
         string='Location', compute='_compute_location', store=True, readonly=False)
     remarks = fields.Char()
 
+    def action_open_dispatch(self):
+        """Open the full dispatch receipt this transaction belongs to."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'dispatch.receipt',
+            'res_id': self.dispatch_id.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
+    def action_open_picking(self):
+        """Open the delivery order of this transaction."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'res_id': self.picking_id.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
     @api.depends('picking_id.tr_number', 'picking_id.name')
     def _compute_tr_dr(self):
         for line in self:

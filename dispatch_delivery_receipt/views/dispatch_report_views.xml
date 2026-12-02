@@ -4,7 +4,10 @@
         <field name="name">dispatch.receipt.line.list</field>
         <field name="model">dispatch.receipt.line</field>
         <field name="arch" type="xml">
-            <list create="0" edit="0">
+            <list create="0" delete="0" action="action_open_dispatch" type="object">
+                <header>
+                    <button name="action_open_picking" type="object" string="Open Delivery Order"/>
+                </header>
                 <field name="date"/>
                 <field name="dispatch_id" string="Control #"/>
                 <field name="tr_dr"/>
