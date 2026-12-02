@@ -40,6 +40,18 @@
                     .ddr .small { font-size: 7pt; }
                 </style>
                 <div class="ddr page">
+                    <!-- Paalala (reminder) block above the title -->
+                    <table style="margin-bottom:4px;">
+                        <tr>
+                            <td style="width:12%; text-align:center; font-size:20px; font-weight:bold; color:#000;">Paalala</td>
+                            <td style="font-size:13px; font-weight:bold; color:#000; line-height:1.25;">
+                                <div>LAGING ICHECK ANG TR O SALES INVOICE. PAGSAMA-SAMAHIN ANG DOKUMENTO NG BAWAT KOSTUMER</div>
+                                <div>LAGING ICHECK ANG MGA TR O SALES INVOICE SA MGA ISINUSULAT NG KOSTUMER SA ATING DOKUMENTO. LINAWIN SA KOSTUMER ANG MGA NAKASULAT NA ITO BAGO UMALIS.</div>
+                                <div>I-DOUBLE CHECK ANG IBA PANG DADALHIN SA DELIVERY: (ASR/RRF/PULL-OUT LETTER/AKTWAL NA PARTS NA PAMALIT NA DAPAT DALHIN)</div>
+                                <div>DAGLIANG MAG-COORDINATE SA IMMEDIATE OFFICER KUNG MAGKAROON NG PROBLEMA SA DELIVERY</div>
+                            </td>
+                        </tr>
+                    </table>
                     <table class="noborder">
                         <tr>
                             <td style="width:20%">
