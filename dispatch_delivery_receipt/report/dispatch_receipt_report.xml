@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="paperformat_dispatch_receipt" model="report.paperformat">
-        <field name="name">Dispatch Delivery Receipt (Landscape)</field>
-        <field name="format">A4</field>
+        <field name="name">Dispatch Delivery Receipt (Letter Landscape)</field>
+        <field name="format">Letter</field>
         <field name="orientation">Landscape</field>
-        <field name="margin_top">8</field>
-        <field name="margin_bottom">8</field>
-        <field name="margin_left">8</field>
-        <field name="margin_right">8</field>
+        <field name="margin_top">5</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">6</field>
+        <field name="margin_right">6</field>
         <field name="header_spacing">0</field>
-        <field name="dpi">90</field>
+        <field name="dpi">96</field>
     </record>
 
     <record id="action_report_dispatch_receipt" model="ir.actions.report">
@@ -28,12 +28,12 @@
         <t t-call="web.basic_layout">
             <t t-foreach="docs" t-as="o">
                 <style>
-                    .ddr { font-family: Arial, sans-serif; font-size: 9pt; color: #000; }
+                    .ddr { font-family: Arial, sans-serif; font-size: 8pt; color: #000; line-height: 1.15; }
                     .ddr table { width: 100%; border-collapse: collapse; }
-                    .ddr td, .ddr th { border: 1px solid #000; padding: 2px 4px; }
-                    .ddr .title { font-size: 26pt; font-weight: bold; text-align: center; border: none; }
+                    .ddr td, .ddr th { border: 1px solid #000; padding: 1px 3px; }
+                    .ddr .title { font-size: 22pt; font-weight: bold; text-align: center; border: none; }
                     .ddr .noborder td { border: none; }
-                    .ddr .lines td { height: 18px; }
+                    .ddr .lines td { height: 15px; }
                     .ddr .lines th { background: #eee; text-align: center; }
                     .ddr .center { text-align: center; }
                     .ddr .bold { font-weight: bold; }
@@ -41,10 +41,10 @@
                 </style>
                 <div class="ddr page">
                     <!-- Paalala (reminder) block above the title -->
-                    <table style="margin-bottom:4px;">
+                    <table style="margin-bottom:2px;">
                         <tr>
-                            <td style="width:12%; text-align:center; font-size:20px; font-weight:bold; color:#000;">Paalala</td>
-                            <td style="font-size:13px; font-weight:bold; color:#000; line-height:1.25;">
+                            <td style="width:12%; text-align:center; font-size:18px; font-weight:bold; color:#000;">Paalala</td>
+                            <td style="font-size:13px; font-weight:bold; color:#000; line-height:1.1;">
                                 <div>LAGING ICHECK ANG TR O SALES INVOICE. PAGSAMA-SAMAHIN ANG DOKUMENTO NG BAWAT KOSTUMER</div>
                                 <div>LAGING ICHECK ANG MGA TR O SALES INVOICE SA MGA ISINUSULAT NG KOSTUMER SA ATING DOKUMENTO. LINAWIN SA KOSTUMER ANG MGA NAKASULAT NA ITO BAGO UMALIS.</div>
                                 <div>I-DOUBLE CHECK ANG IBA PANG DADALHIN SA DELIVERY: (ASR/RRF/PULL-OUT LETTER/AKTWAL NA PARTS NA PAMALIT NA DAPAT DALHIN)</div>
@@ -125,7 +125,7 @@
                                 </tr>
                             </t>
                             <!-- pad to a fixed paper-form height -->
-                            <t t-foreach="range(max(0, 18 - len(lines)))" t-as="pad">
+                            <t t-foreach="range(max(0, 10 - len(lines)))" t-as="pad">
                                 <tr><td/><td/><td/><td/><td/><td/><td/><td/><td/><td/><td/></tr>
                             </t>
                         </tbody>
