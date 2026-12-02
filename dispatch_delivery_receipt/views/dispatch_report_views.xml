@@ -87,7 +87,7 @@
 
     <menuitem id="menu_dispatch_transactions"
               name="All Dispatch Transactions"
-              parent="stock.menu_warehouse_report"
+              parent="menu_dispatch_delivery_root"
               action="action_dispatch_transactions"
-              sequence="90"/>
+              sequence="5"/>
 </odoo>
