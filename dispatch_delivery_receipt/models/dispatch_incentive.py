@@ -63,7 +63,8 @@ class DispatchIncentiveRate(models.Model):
         if not self:
             return self.browse()
         return max(self, key=lambda r: (
-            r.distance_km, r.rate_days, r.driver_rate, r.helper_rate, -r.id))
+            r.distance_km, r.rate_days, r.driver_rate, r.helper_rate,
+            -(r._origin.id or 0)))  # r.id is a NewId in onchange; it can't be negated
 
     @api.model
     def _build_match_map(self, company):
