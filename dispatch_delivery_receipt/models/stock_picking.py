@@ -6,7 +6,9 @@ class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
     asr_number = fields.Char(string='ASR #', copy=False, tracking=True)
-    si_number = fields.Char(string='SI #', copy=False, tracking=True)
+    si_number = fields.Char(
+        string='SI #', copy=False, tracking=True,
+        help='Manually encoded Sales Invoice number. Dispatch shows it as "SO# / SI#".')
 
     dispatch_line_ids = fields.One2many('dispatch.receipt.line', 'picking_id')
     dispatch_count = fields.Integer(

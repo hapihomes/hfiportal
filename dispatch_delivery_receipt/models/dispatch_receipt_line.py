@@ -106,10 +106,14 @@ class DispatchReceiptLine(models.Model):
         sales = moves.line_ids.sale_line_ids.order_id
         return [('picking_id.sale_id', 'in', sales.ids)]
 
-    @api.depends('picking_id.si_number')
+    @api.depends('picking_id.si_number', 'picking_id.origin', 'picking_id.sale_id.name')
     def _compute_si_ref(self):
+        """Display 'SO# / SI#': SO from the source document, SI typed manually."""
         for line in self:
-            line.si_ref = line.picking_id.si_number or False
+            picking = line.picking_id
+            so = picking.sale_id.name or picking.origin
+            parts = [p for p in (so, picking.si_number) if p]
+            line.si_ref = ' / '.join(parts) or False
 
     @api.depends('picking_id.asr_number')
     def _compute_asr_ref(self):
