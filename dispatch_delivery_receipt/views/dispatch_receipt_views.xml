@@ -78,6 +78,7 @@
                                     <field name="picking_id"/>
                                     <field name="tr_dr"/>
                                     <field name="si_ref"/>
+                                    <field name="si_manual"/>
                                     <field name="asr_ref"/>
                                     <field name="location"/>
                                     <field name="incentive_rate_id" optional="hide" string="Rate Area"

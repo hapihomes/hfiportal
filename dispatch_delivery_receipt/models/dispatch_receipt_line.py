@@ -33,8 +33,11 @@ class DispatchReceiptLine(models.Model):
     driver_name = fields.Char(related='dispatch_id.driver_name', string='Driver', store=True)
     truck_plate = fields.Char(related='dispatch_id.truck_plate', string='Plate No.', store=True)
     company_id = fields.Many2one(related='dispatch_id.company_id', store=True)
+    si_manual = fields.Char(
+        string='SI# (manual)', compute='_compute_si_manual', store=True, readonly=False,
+        help='Sales Invoice number encoded by the user. Defaults to the SI # of the delivery order.')
     si_ref = fields.Char(
-        string='SI#', compute='_compute_si_ref', store=True, readonly=False)
+        string='SO# / SI#', compute='_compute_si_ref', store=True)
     asr_ref = fields.Char(
         string='ASR#', compute='_compute_asr_ref', store=True, readonly=False)
     partner_id = fields.Many2one(
@@ -106,13 +109,18 @@ class DispatchReceiptLine(models.Model):
         sales = moves.line_ids.sale_line_ids.order_id
         return [('picking_id.sale_id', 'in', sales.ids)]
 
-    @api.depends('picking_id.si_number', 'picking_id.origin', 'picking_id.sale_id.name')
+    @api.depends('picking_id.si_number')
+    def _compute_si_manual(self):
+        for line in self:
+            line.si_manual = line.picking_id.si_number or False
+
+    @api.depends('si_manual', 'picking_id.origin', 'picking_id.sale_id.name')
     def _compute_si_ref(self):
         """Display 'SO# / SI#': SO from the source document, SI typed manually."""
         for line in self:
             picking = line.picking_id
             so = picking.sale_id.name or picking.origin
-            parts = [p for p in (so, picking.si_number) if p]
+            parts = [p for p in (so, line.si_manual) if p]
             line.si_ref = ' / '.join(parts) or False
 
     @api.depends('picking_id.asr_number')

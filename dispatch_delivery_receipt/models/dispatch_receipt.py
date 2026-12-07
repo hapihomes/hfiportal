@@ -207,13 +207,13 @@ class DispatchReceipt(models.Model):
                 (rec.helper_1_id | rec.helper_2_id).mapped('name')) or False
 
     @api.depends('line_ids.partner_id', 'line_ids.picking_id',
-                 'line_ids.si_ref', 'line_ids.picking_id.si_number', 'line_ids.asr_ref')
+                 'line_ids.si_ref', 'line_ids.si_manual', 'line_ids.asr_ref')
     def _compute_totals(self):
         for rec in self:
             rec.total_asr = len(rec.line_ids.filtered('asr_ref'))
             rec.total_customers = len(rec.line_ids.mapped('partner_id'))
             rec.total_pickings = len(rec.line_ids.filtered('picking_id'))
-            rec.total_si = len(rec.line_ids.filtered('picking_id.si_number'))
+            rec.total_si = len(rec.line_ids.filtered('si_manual'))
 
     @api.model_create_multi
     def create(self, vals_list):
