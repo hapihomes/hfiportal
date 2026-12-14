@@ -62,7 +62,7 @@
                             <table style="margin-top:4px;">
                                 <tr>
                                     <td style="width:62%">Customer Name: <strong t-out="partner.name"/></td>
-                                    <td>Reference: <strong t-out="series"/></td>
+                                    <td>ASR#: <strong t-out="series"/></td>
                                 </tr>
                                 <tr>
                                     <td>Address: <span t-out="(partner._display_address(without_company=True) or '').replace('\n', ', ')"/></td>
@@ -78,24 +78,23 @@
                             <table class="lines" style="margin-top:4px;">
                                 <thead>
                                     <tr>
-                                        <th style="width:6%">QTY</th><th style="width:8%">UNIT</th>
-                                        <th style="width:26%">ITEM/S</th><th>DESCRIPTION/S</th>
-                                        <th style="width:12%">ASR #</th><th style="width:16%">REMARKS</th>
+                                        <th style="width:30%">ITEM/S</th><th style="width:7%">QTY</th>
+                                        <th style="width:9%">UNIT</th><th>DESCRIPTION/S</th>
+                                        <th style="width:20%">REMARKS</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <t t-foreach="o.asr_line_ids" t-as="l">
                                         <tr>
+                                            <td><t t-out="l.product_id.display_name or '&#160;'"/></td>
                                             <td style="text-align:center"><t t-out="'%g' % l.qty"/></td>
                                             <td><t t-out="l.unit or '&#160;'"/></td>
-                                            <td><t t-out="l.product_id.display_name or '&#160;'"/></td>
                                             <td><t t-out="l.description or '&#160;'"/></td>
-                                            <td><t t-out="series or '&#160;'"/></td>
                                             <td><t t-out="l.remarks or '&#160;'"/></td>
                                         </tr>
                                     </t>
                                     <t t-foreach="range(max(0, 8 - len(o.asr_line_ids)))" t-as="blank">
-                                        <tr><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td></tr>
+                                        <tr><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td></tr>
                                     </t>
                                 </tbody>
                             </table>
