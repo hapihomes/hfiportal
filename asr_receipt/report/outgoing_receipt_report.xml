@@ -50,14 +50,14 @@
                                         <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height:38px;"/>
                                         <div style="font-weight:bold; font-size:11pt;" t-out="o.company_id.name"/>
                                         <div class="fine" t-out="o.company_id.partner_id._display_address(without_company=True).replace('\n', ', ')"/>
-                                        <div style="font-weight:bold; font-size:10pt; margin-top:3px; padding-left:70px;">RETURN TO CLIENT</div>
-                                    </td>
+                                                                            </td>
                                     <td style="width:40%; text-align:right;">
                                         <div class="badge-slip">OUTGOING SLIP</div>
                                         <div style="font-size:12pt; margin-top:2px;">No. <span style="color:#c00; font-weight:bold;" t-out="o.asr_slip_no"/></div>
                                     </td>
                                 </tr>
                             </table>
+                            <div style="text-align:center; font-weight:bold; font-size:11pt; margin-top:2px;">RETURN TO CLIENT</div>
                             <table style="margin-top:4px;">
                                 <tr>
                                     <td style="width:62%">Customer Name: <strong t-out="partner.name"/></td>
@@ -77,11 +77,9 @@
                             <table class="lines" style="margin-top:4px;">
                                 <thead>
                                     <tr>
-                                        <th style="width:5%">QTY</th><th style="width:6%">UNIT</th>
-                                        <th>ITEM/S</th><th>DESCRIPTION/S</th>
-                                        <th style="width:10%">SKU</th><th style="width:9%">TR/SI #</th>
-                                        <th style="width:8%">ASR #</th><th style="width:8%">AMOUNT</th>
-                                        <th style="width:10%">LOGISTICS</th><th style="width:10%">REMARKS</th>
+                                        <th style="width:6%">QTY</th><th style="width:8%">UNIT</th>
+                                        <th style="width:26%">ITEM/S</th><th>DESCRIPTION/S</th>
+                                        <th style="width:12%">ASR #</th><th style="width:16%">REMARKS</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -89,14 +87,11 @@
                                         <tr>
                                             <td style="text-align:center"><t t-out="'%g' % l.qty"/></td>
                                             <td t-out="l.unit"/><td t-out="l.product_id.display_name"/><td t-out="l.description"/>
-                                            <td t-out="l.sku"/><td t-out="l.tr_si_no"/>
-                                            <td t-out="series"/>
-                                            <td style="text-align:right"><t t-out="'{:,.2f}'.format(l.amount) if l.amount else ''"/></td>
-                                            <td t-out="l.logistics"/><td t-out="l.remarks"/>
+                                            <td t-out="series"/><td t-out="l.remarks"/>
                                         </tr>
                                     </t>
                                     <t t-foreach="range(max(0, 8 - len(o.asr_line_ids)))" t-as="blank">
-                                        <tr><td/><td/><td/><td/><td/><td/><td/><td/><td/><td/></tr>
+                                        <tr><td/><td/><td/><td/><td/><td/></tr>
                                     </t>
                                 </tbody>
                             </table>

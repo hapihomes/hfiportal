@@ -32,10 +32,6 @@
                         <field name="unit"/>
                         <field name="product_id" options="{'no_create': True}"/>
                         <field name="description"/>
-                        <field name="sku"/>
-                        <field name="tr_si_no"/>
-                        <field name="amount"/>
-                        <field name="logistics"/>
                         <field name="remarks"/>
                     </list>
                 </field>
