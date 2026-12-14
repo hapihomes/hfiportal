@@ -32,7 +32,8 @@
                     .asr table { width:100%; border-collapse:collapse; }
                     .asr .copy { height: 5.1in; overflow:hidden; page-break-inside:avoid; padding-bottom:4px; }
                     .asr .cut { border-top:1px dashed #666; margin:2px 0 4px; }
-                    .asr .lines th, .asr .lines td { border:1px solid #000; padding:1px 3px; }
+                    .asr .lines { border-collapse:separate; border-spacing:0; border-top:1px solid #000; border-left:1px solid #000; empty-cells:show; }
+                    .asr .lines th, .asr .lines td { border:0; border-right:1px solid #000; border-bottom:1px solid #000; padding:1px 3px; }
                     .asr .lines th { text-align:center; font-weight:bold; }
                     .asr .lines td { height:15px; }
                     .asr .hdr td { vertical-align:top; }
@@ -86,12 +87,15 @@
                                     <t t-foreach="o.asr_line_ids" t-as="l">
                                         <tr>
                                             <td style="text-align:center"><t t-out="'%g' % l.qty"/></td>
-                                            <td t-out="l.unit"/><td t-out="l.product_id.display_name"/><td t-out="l.description"/>
-                                            <td t-out="series"/><td t-out="l.remarks"/>
+                                            <td><t t-out="l.unit or '&#160;'"/></td>
+                                            <td><t t-out="l.product_id.display_name or '&#160;'"/></td>
+                                            <td><t t-out="l.description or '&#160;'"/></td>
+                                            <td><t t-out="series or '&#160;'"/></td>
+                                            <td><t t-out="l.remarks or '&#160;'"/></td>
                                         </tr>
                                     </t>
                                     <t t-foreach="range(max(0, 8 - len(o.asr_line_ids)))" t-as="blank">
-                                        <tr><td/><td/><td/><td/><td/><td/></tr>
+                                        <tr><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td></tr>
                                     </t>
                                 </tbody>
                             </table>
