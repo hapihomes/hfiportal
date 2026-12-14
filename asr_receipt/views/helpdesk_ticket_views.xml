@@ -30,7 +30,7 @@
                         <field name="sequence" widget="handle"/>
                         <field name="qty"/>
                         <field name="unit"/>
-                        <field name="item"/>
+                        <field name="product_id" options="{'no_create': True}"/>
                         <field name="description"/>
                         <field name="sku"/>
                         <field name="tr_si_no"/>

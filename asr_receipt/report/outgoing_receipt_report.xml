@@ -88,7 +88,7 @@
                                     <t t-foreach="o.asr_line_ids" t-as="l">
                                         <tr>
                                             <td style="text-align:center"><t t-out="'%g' % l.qty"/></td>
-                                            <td t-out="l.unit"/><td t-out="l.item"/><td t-out="l.description"/>
+                                            <td t-out="l.unit"/><td t-out="l.product_id.display_name"/><td t-out="l.description"/>
                                             <td t-out="l.sku"/><td t-out="l.tr_si_no"/>
                                             <td t-out="series"/>
                                             <td style="text-align:right"><t t-out="'{:,.2f}'.format(l.amount) if l.amount else ''"/></td>

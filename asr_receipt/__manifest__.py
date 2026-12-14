@@ -4,7 +4,7 @@
     'category': 'Services/Helpdesk',
     'summary': 'Outgoing Slip / Return to Client form printed from a Helpdesk ticket (2 copies on US Letter)',
     # ASSUMPTION: technical name of the custom Helpdesk module. Change if different.
-    'depends': ['helpdesk'],
+    'depends': ['helpdesk', 'product'],
     'data': [
         'security/ir.model.access.csv',
         'data/sequence.xml',
