@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Manual ASR / SI numbers on the delivery order form -->
+    <record id="view_picking_form_dispatch_numbers" model="ir.ui.view">
+        <field name="name">stock.picking.form.dispatch.numbers</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_dispatch" type="object"
+                        string="Create Dispatch Receipt" class="btn-secondary"
+                        invisible="picking_type_code != 'outgoing' or state in ('draft', 'cancel') or dispatch_count &gt; 0"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_dispatch" type="object"
+                        class="oe_stat_button" icon="fa-truck"
+                        invisible="dispatch_count == 0">
+                    <field name="dispatch_count" widget="statinfo" string="Dispatch"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="si_number" invisible="picking_type_code != 'outgoing'"/>
+                <field name="asr_number" invisible="picking_type_code != 'outgoing'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Delivery area/region resolved from the contact's address -->
+    <record id="view_partner_form_dispatch_area" model="ir.ui.view">
+        <field name="name">res.partner.form.dispatch.area</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="dispatch_area_id" readonly="1"/>
+                <field name="dispatch_region_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- "Action" menu entry on the delivery order list/form -->
+    <record id="action_server_create_dispatch" model="ir.actions.server">
+        <field name="name">Create Dispatch Receipt</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_create_dispatch()</field>
+    </record>
+</odoo>
