@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_l10n_ph_wht_certificate"
+              name="Withholding Certificates"
+              parent="account.menu_finance_payables"
+              action="l10n_ph_wht_certificate_action"
+              groups="account.group_account_invoice"
+              sequence="90"/>
+</odoo>
