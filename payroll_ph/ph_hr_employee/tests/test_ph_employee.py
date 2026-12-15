@@ -33,11 +33,11 @@ class TestPhEmployee(TransactionCase):
     def test_numbers_are_formatted(self):
         employee = self._create_employee(
             self.company_ph,
-            ph_tin='123456789001', ssnid='1234567890',
+            ph_tin='123456789001', ph_sss_no='1234567890',
             ph_philhealth_no='123456789012', ph_pagibig_no='123456789012',
         )
         self.assertEqual(employee.ph_tin, '123-456-789-001')
-        self.assertEqual(employee.ssnid, '12-3456789-0')
+        self.assertEqual(employee.ph_sss_no, '12-3456789-0')
         self.assertEqual(employee.ph_philhealth_no, '12-345678901-2')
         self.assertEqual(employee.ph_pagibig_no, '1234-5678-9012')
         employee.write({'ph_tin': '987654321'})
@@ -50,12 +50,42 @@ class TestPhEmployee(TransactionCase):
         with self.assertRaises(ValidationError):
             employee.write({'ph_pagibig_no': '123'})
         with self.assertRaises(ValidationError):
-            employee.write({'ssnid': '12345'})
+            employee.write({'ph_sss_no': '12345'})
 
     def test_other_countries_not_validated(self):
-        employee = self._create_employee(self.company_us, ph_tin='12345', ssnid='999-99-9999')
+        employee = self._create_employee(self.company_us, ph_tin='12345', ph_sss_no='999-99-9999')
         self.assertEqual(employee.ph_tin, '12345')
-        self.assertEqual(employee.ssnid, '999-99-9999')
+        self.assertEqual(employee.ph_sss_no, '999-99-9999')
+
+    def _ensure_studio_field(self, name):
+        """Create a Studio-like custom Char field on hr.employee if it does not exist yet."""
+        if not self.env['ir.model.fields'].search([('model', '=', 'hr.employee'), ('name', '=', name)]):
+            self.env['ir.model.fields'].create({
+                'name': name,
+                'model_id': self.env['ir.model']._get_id('hr.employee'),
+                'field_description': name,
+                'ttype': 'char',
+                'state': 'manual',
+            })
+
+    def test_import_from_studio_fields(self):
+        for name in ('x_studio_tin_no', 'x_studio_sss_no'):
+            self._ensure_studio_field(name)
+        employee = self._create_employee(self.company_ph)
+        employee.write({'x_studio_tin_no': '123456789', 'x_studio_sss_no': '1234567890'})
+        bad = self._create_employee(self.company_ph, name='Bad Number')
+        bad.write({'x_studio_tin_no': '12345'})
+        kept = self._create_employee(self.company_ph, name='Already Set', ph_tin='111-111-111')
+        kept.write({'x_studio_tin_no': '999999999'})
+
+        self.env['hr.employee']._ph_import_studio_ids()
+
+        self.assertEqual(employee.ph_tin, '123-456-789')
+        self.assertEqual(employee.ph_sss_no, '12-3456789-0')
+        self.assertEqual(bad.ph_tin, '12345')  # invalid length: copied as typed, no error
+        self.assertEqual(kept.ph_tin, '111-111-111')  # existing module data is never overwritten
+        self.env['hr.employee']._ph_import_studio_ids()  # idempotent
+        self.assertEqual(employee.ph_tin, '123-456-789')
 
     def test_bir_name(self):
         employee = self._create_employee(
