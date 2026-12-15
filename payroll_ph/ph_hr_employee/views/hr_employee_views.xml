@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_ph_hr_employee" model="ir.ui.view">
+        <field name="name">hr.employee.form.ph_hr_employee</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <field name="ssnid" position="attributes">
+                <attribute name="string">SSN / SSS No.</attribute>
+            </field>
+            <xpath expr="//page[@name='personal_information']" position="inside">
+                <field name="company_country_code" invisible="True"/>
+                <group name="ph_information" string="Philippines" invisible="company_country_code != 'PH'">
+                    <group name="ph_names">
+                        <field name="ph_first_name"/>
+                        <field name="ph_middle_name"/>
+                        <field name="ph_last_name"/>
+                    </group>
+                    <group name="ph_government">
+                        <field name="ph_tin" placeholder="123-456-789-000"/>
+                        <field name="ph_philhealth_no"/>
+                        <field name="ph_pagibig_no"/>
+                        <field name="ph_is_mwe"/>
+                        <field name="ph_substituted_filing"/>
+                    </group>
+                    <group name="ph_dependents" string="Dependents" colspan="2">
+                        <field name="ph_dependent_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="name"/>
+                                <field name="relationship"/>
+                                <field name="birthdate"/>
+                                <field name="age"/>
+                                <field name="note"/>
+                            </list>
+                        </field>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
