@@ -8,7 +8,7 @@
                 <field name="name"/>
                 <field name="certificate_type"/>
                 <field name="partner_id"/>
-                <field name="year"/>
+                <field name="year" options="{'format': 0}"/>
                 <field name="quarter"/>
                 <field name="total_income_payment" sum="Total"/>
                 <field name="total_tax_withheld" sum="Total"/>
@@ -26,6 +26,9 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="action_generate" string="Generate" type="object" class="btn-primary"
+                            invisible="state in ('sent', 'cancel')"
+                            confirm="The lines will be rebuilt from the posted vendor bills of this vendor and quarter. Continue?"/>
                     <button name="action_cancel" string="Cancel" type="object"
                             invisible="state == 'cancel'"/>
                     <button name="action_draft" string="Reset to Draft" type="object"
@@ -50,7 +53,7 @@
                             <field name="currency_id" invisible="True"/>
                         </group>
                         <group name="period">
-                            <field name="year" readonly="state != 'draft'"/>
+                            <field name="year" readonly="state != 'draft'" options="{'format': 0}"/>
                             <field name="quarter" readonly="state != 'draft'"/>
                             <field name="date_from"/>
                             <field name="date_to"/>

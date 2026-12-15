@@ -3,3 +3,4 @@ access_l10n_ph_wht_certificate_invoice,l10n_ph.wht.certificate billing,model_l10
 access_l10n_ph_wht_certificate_manager,l10n_ph.wht.certificate manager,model_l10n_ph_wht_certificate,account.group_account_manager,1,1,1,1
 access_l10n_ph_wht_certificate_line_invoice,l10n_ph.wht.certificate.line billing,model_l10n_ph_wht_certificate_line,account.group_account_invoice,1,1,1,0
 access_l10n_ph_wht_certificate_line_manager,l10n_ph.wht.certificate.line manager,model_l10n_ph_wht_certificate_line,account.group_account_manager,1,1,1,1
+access_l10n_ph_wht_certificate_wizard_invoice,l10n_ph.wht.certificate.wizard billing,model_l10n_ph_wht_certificate_wizard,account.group_account_invoice,1,1,1,1

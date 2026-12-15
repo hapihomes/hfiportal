@@ -6,4 +6,10 @@
               action="l10n_ph_wht_certificate_action"
               groups="account.group_account_invoice"
               sequence="90"/>
+    <menuitem id="menu_l10n_ph_wht_certificate_wizard"
+              name="Generate Certificates"
+              parent="account.menu_finance_payables"
+              action="l10n_ph_wht_certificate_wizard_action"
+              groups="account.group_account_invoice"
+              sequence="91"/>
 </odoo>

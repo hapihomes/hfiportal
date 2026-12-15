@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="l10n_ph_wht_certificate_wizard_view_form" model="ir.ui.view">
+        <field name="name">l10n_ph.wht.certificate.wizard.form</field>
+        <field name="model">l10n_ph.wht.certificate.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="year" options="{'format': 0}"/>
+                        <field name="quarter"/>
+                    </group>
+                    <group>
+                        <field name="certificate_type"/>
+                        <field name="partner_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_generate" string="Generate" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_ph_wht_certificate_wizard_action" model="ir.actions.act_window">
+        <field name="name">Generate Withholding Certificates</field>
+        <field name="res_model">l10n_ph.wht.certificate.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

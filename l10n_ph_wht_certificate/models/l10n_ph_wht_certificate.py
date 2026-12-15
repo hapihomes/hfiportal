@@ -3,8 +3,11 @@
 import calendar
 from datetime import date
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import html2plaintext
+
+CERTIFICATE_TYPES = ('2307', '2306')
 
 
 class L10nPhWhtCertificate(models.Model):
@@ -76,15 +79,32 @@ class L10nPhWhtCertificate(models.Model):
     # Compute / constraints
     # ------------------------------------------------------------------
 
+    @api.model
+    def _get_quarter_dates(self, year, quarter):
+        """Return the first and last day of a quarter.
+
+        :param int year: calendar year
+        :param str quarter: ``'1'`` to ``'4'``
+        :rtype: tuple[date, date]
+        """
+        first_month = 3 * (int(quarter) - 1) + 1
+        last_month = first_month + 2
+        return (
+            date(year, first_month, 1),
+            date(year, last_month, calendar.monthrange(year, last_month)[1]),
+        )
+
+    @api.model
+    def _get_quarter_of(self, day):
+        """Return the quarter (``'1'``-``'4'``) containing a date."""
+        return str((day.month - 1) // 3 + 1)
+
     @api.depends('year', 'quarter')
     def _compute_period_dates(self):
         """Compute the first and last day of the certificate quarter."""
         for cert in self:
-            if cert.year and cert.quarter:
-                first_month = 3 * (int(cert.quarter) - 1) + 1
-                last_month = first_month + 2
-                cert.date_from = date(cert.year, first_month, 1)
-                cert.date_to = date(cert.year, last_month, calendar.monthrange(cert.year, last_month)[1])
+            if cert.year and cert.quarter and 1 <= cert.year <= 9999:
+                cert.date_from, cert.date_to = self._get_quarter_dates(cert.year, cert.quarter)
             else:
                 cert.date_from = cert.date_to = False
 
@@ -144,8 +164,155 @@ class L10nPhWhtCertificate(models.Model):
         return super().create(vals_list)
 
     # ------------------------------------------------------------------
+    # Generation
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _generate_from_moves(self, moves, certificate_types=None):
+        """Create or update the certificates covering the given bills.
+
+        Each distinct (company, vendor, year, quarter) found in the eligible
+        bills yields one certificate per form type. The certificate is rebuilt
+        from *all* posted bills of that vendor and quarter, so the operation
+        is idempotent.
+
+        :param moves: ``account.move`` recordset (non eligible bills are ignored)
+        :param certificate_types: restrict to ``['2307']`` / ``['2306']``; default both
+        :return: recordset of the created / updated certificates
+        """
+        eligible = moves.filtered(lambda move: move._l10n_ph_wht_is_eligible())
+        if not eligible:
+            raise UserError(_("Only posted vendor bills and vendor credit notes can be used to generate a withholding certificate."))
+        periods = sorted(
+            {
+                (move.company_id, move.commercial_partner_id, move.invoice_date.year, self._get_quarter_of(move.invoice_date))
+                for move in eligible
+            },
+            key=lambda period: (period[0].id, period[1].id, period[2], period[3]),
+        )
+        certificates = self.browse()
+        for company, partner, year, quarter in periods:
+            certificates |= self._generate_for_period(company, partner, year, quarter, certificate_types)
+        if not certificates:
+            raise UserError(_(
+                "No withholding certificate could be generated: none of the bills carries a tax with an ATC code "
+                "classified for a BIR 2307 / 2306 certificate (see the Philippines tab of the tax)."
+            ))
+        return certificates
+
+    @api.model
+    def _generate_for_period(self, company, partner, year, quarter, certificate_types=None):
+        """Create or update the certificates of one vendor for one quarter.
+
+        :return: recordset of the created / updated certificates
+        """
+        partner = partner.commercial_partner_id
+        date_from, date_to = self._get_quarter_dates(year, quarter)
+        moves = self.env['account.move'].search([
+            ('company_id', '=', company.id),
+            ('commercial_partner_id', '=', partner.id),
+            ('move_type', 'in', ('in_invoice', 'in_refund')),
+            ('state', '=', 'posted'),
+            ('invoice_date', '>=', date_from),
+            ('invoice_date', '<=', date_to),
+        ])
+        data = self._collect_period_data(moves, company)
+        certificates = self.browse()
+        for certificate_type in certificate_types or CERTIFICATE_TYPES:
+            existing = self.search([
+                ('company_id', '=', company.id),
+                ('partner_id', '=', partner.id),
+                ('certificate_type', '=', certificate_type),
+                ('year', '=', year),
+                ('quarter', '=', quarter),
+                ('state', '!=', 'cancel'),
+            ], limit=1)
+            info = data.get(certificate_type)
+            if not info and not existing:
+                continue
+            if existing.state == 'sent':
+                raise UserError(_(
+                    "Certificate %s has already been sent. Cancel it and reset it to draft before regenerating.",
+                    existing.name,
+                ))
+            line_vals = list(info['lines'].values()) if info else []
+            vals = {
+                'line_ids': [Command.clear()] + [Command.create(line) for line in line_vals],
+                'move_ids': [Command.set(sorted(info['move_ids']) if info else [])],
+                'state': 'generated',
+            }
+            if existing:
+                existing.write(vals)
+            else:
+                existing = self.create({
+                    'company_id': company.id,
+                    'partner_id': partner.id,
+                    'certificate_type': certificate_type,
+                    'year': year,
+                    'quarter': quarter,
+                    **vals,
+                })
+            certificates |= existing
+        return certificates
+
+    @api.model
+    def _collect_period_data(self, moves, company):
+        """Group the certified tax amounts of the bills by form, section and ATC.
+
+        Income payments are split in the three months of the quarter using the
+        bill ``invoice_date`` (same date as the standard l10n_ph export).
+
+        :return: ``{certificate_type: {'lines': {(section, atc): vals}, 'move_ids': set}}``
+        """
+        data = {}
+        for move in moves:
+            month_field = f'amount_month_{(move.invoice_date.month - 1) % 3 + 1}'
+            for entry in move._l10n_ph_wht_get_tax_amounts():
+                tax = entry['tax']
+                certificate_type = tax.l10n_ph_wht_certificate_type
+                atc = (tax.l10n_ph_atc or '').strip().upper()
+                if not certificate_type or not atc:
+                    continue
+                section = (tax.l10n_ph_wht_section or 'ewt') if certificate_type == '2307' else 'ewt'
+                info = data.setdefault(certificate_type, {'lines': {}, 'move_ids': set()})
+                vals = info['lines'].setdefault((section, atc), self._prepare_line_vals(tax, section, atc))
+                vals[month_field] += entry['base_amount']
+                vals['tax_withheld'] += entry['tax_withheld']
+                info['move_ids'].add(move.id)
+        rounding = company.currency_id.round
+        for info in data.values():
+            for vals in info['lines'].values():
+                for key in ('amount_month_1', 'amount_month_2', 'amount_month_3', 'tax_withheld'):
+                    vals[key] = rounding(vals[key])
+        return data
+
+    @api.model
+    def _prepare_line_vals(self, tax, section, atc):
+        """Initial values of a certificate line for a tax (rates are read from the tax)."""
+        return {
+            'section': section,
+            'atc': atc,
+            'nature_of_payment': html2plaintext(tax.description or '').strip() or tax.name,
+            'tax_rate': abs(tax.amount),
+            'amount_month_1': 0.0,
+            'amount_month_2': 0.0,
+            'amount_month_3': 0.0,
+            'tax_withheld': 0.0,
+        }
+
+    # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
+
+    def action_generate(self):
+        """Rebuild the lines from the vendor bills of the certificate period."""
+        for cert in self:
+            commercial_partner = cert.partner_id.commercial_partner_id
+            if cert.partner_id != commercial_partner:
+                cert.partner_id = commercial_partner
+            self._generate_for_period(
+                cert.company_id, commercial_partner, cert.year, cert.quarter, [cert.certificate_type],
+            )
 
     def action_cancel(self):
         """Cancel the certificate."""
@@ -167,3 +334,16 @@ class L10nPhWhtCertificate(models.Model):
             'view_mode': 'list,form',
             'domain': [('id', 'in', self.move_ids.ids)],
         }
+
+    def _get_open_action(self):
+        """Window action showing these certificates (form when there is only one)."""
+        action = {
+            'type': 'ir.actions.act_window',
+            'name': _("Withholding Certificates"),
+            'res_model': self._name,
+        }
+        if len(self) == 1:
+            action.update({'view_mode': 'form', 'res_id': self.id})
+        else:
+            action.update({'view_mode': 'list,form', 'domain': [('id', 'in', self.ids)]})
+        return action
