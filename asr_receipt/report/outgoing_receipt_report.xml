@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_asr_receipt" model="report.paperformat">
+        <field name="name">Outgoing Receipt (US Letter Portrait, 2 copies)</field>
+        <field name="format">Letter</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">5</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_outgoing_receipt" model="ir.actions.report">
+        <field name="name">Outgoing Receipt</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">asr_receipt.report_outgoing_receipt</field>
+        <field name="report_file">asr_receipt.report_outgoing_receipt</field>
+        <field name="print_report_name">'Outgoing Slip - %s' % (object.asr_slip_no or '')</field>
+        <field name="paperformat_id" ref="paperformat_asr_receipt"/>
+    </record>
+
+    <template id="report_outgoing_receipt">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="partner" t-value="o._asr_customer()"/>
+                <t t-set="series" t-value="o._asr_series()"/>
+                <style>
+                    .asr { font-family: Arial, sans-serif; font-size: 7.5pt; color:#000; }
+                    .asr table { width:100%; border-collapse:collapse; }
+                    .asr .copy { height: 5.1in; overflow:hidden; page-break-inside:avoid; padding-bottom:4px; }
+                    .asr .cut { border-top:1px dashed #666; margin:2px 0 4px; }
+                    .asr .lines { border-collapse:separate; border-spacing:0; border-top:1px solid #000; border-left:1px solid #000; empty-cells:show; }
+                    .asr .lines th, .asr .lines td { border:0; border-right:1px solid #000; border-bottom:1px solid #000; padding:1px 3px; }
+                    .asr .lines th { text-align:center; font-weight:bold; }
+                    .asr .lines td { height:15px; }
+                    .asr .hdr td { vertical-align:top; }
+                    .asr .badge-slip { background:#222; color:#fff; font-weight:bold; text-align:center; padding:2px 10px; font-size:10pt; }
+                    .asr .sig td { border:1px solid #000; padding:2px 4px; height:26px; vertical-align:top; }
+                    .asr .tag { border:1px solid #000; border-radius:8px; padding:0 6px; margin-right:3px; display:inline-block; }
+                    .asr .fine { font-size:5.5pt; }
+                </style>
+                <div class="asr page">
+                    <t t-foreach="[('Copy 1 - Client', False), ('Copy 2 - Accounting', True)]" t-as="cp">
+                        <div class="copy">
+                            <table class="hdr">
+                                <tr>
+                                    <td style="width:60%">
+                                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height:38px;"/>
+                                        <div style="font-weight:bold; font-size:11pt;" t-out="o.company_id.name"/>
+                                        <div class="fine" t-out="o.company_id.partner_id._display_address(without_company=True).replace('\n', ', ')"/>
+                                                                            </td>
+                                    <td style="width:40%; text-align:right;">
+                                        <div class="badge-slip">OUTGOING SLIP</div>
+                                        <div style="font-size:12pt; margin-top:2px;">No. <span style="color:#c00; font-weight:bold;" t-out="o.asr_slip_no"/></div>
+                                    </td>
+                                </tr>
+                            </table>
+                            <div style="text-align:center; font-weight:bold; font-size:11pt; margin-top:2px;">RETURN TO CLIENT</div>
+                            <table style="margin-top:4px;">
+                                <tr>
+                                    <td style="width:62%">Customer Name: <strong t-out="partner.name"/></td>
+                                    <td>ASR#: <strong t-out="series"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Address: <span t-out="(partner._display_address(without_company=True) or '').replace('\n', ', ')"/></td>
+                                    <td>Date: <span t-out="context_timestamp(o.asr_printed_date or datetime.datetime.now()).strftime('%m/%d/%Y')"/></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <t t-foreach="o.tag_ids" t-as="tag"><span class="tag" t-out="tag.name"/></t>
+                                    </td>
+                                    <td>Agent: <span t-out="o.user_id.name"/></td>
+                                </tr>
+                            </table>
+                            <table class="lines" style="margin-top:4px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:30%">ITEM/S</th><th style="width:7%">QTY</th>
+                                        <th style="width:9%">UNIT</th><th>DESCRIPTION/S</th>
+                                        <th style="width:20%">REMARKS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.asr_line_ids" t-as="l">
+                                        <tr>
+                                            <td><t t-out="l.product_id.display_name or '&#160;'"/></td>
+                                            <td style="text-align:center"><t t-out="'%g' % l.qty"/></td>
+                                            <td><t t-out="l.unit or '&#160;'"/></td>
+                                            <td><t t-out="l.description or '&#160;'"/></td>
+                                            <td><t t-out="l.remarks or '&#160;'"/></td>
+                                        </tr>
+                                    </t>
+                                    <t t-foreach="range(max(0, 8 - len(o.asr_line_ids)))" t-as="blank">
+                                        <tr><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td></tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            <div class="fine" style="margin-top:2px;">
+                                Note: 1.) All pulled-out items are subject for Quality Control Inspection 2.) All for repair/services products that are pulled-out from the client will be returned after repair has been made. 3.) No replacement will be made unless the items for replace are ready for pick-up (swapping). 4.) No pull-out shall be done by sales agent. 5.) No pull-out shall be done without pull-out documents from the office.
+                            </div>
+                            <table class="sig" style="margin-top:3px;">
+                                <tr>
+                                    <td colspan="1" style="text-align:center; font-weight:bold; width:25%">FOR CLIENT'S USE</td>
+                                    <td colspan="3" style="text-align:center; font-weight:bold;">HAPIHOME'S USE</td>
+                                </tr>
+                                <tr>
+                                    <td>Released by:<br/>Date:</td>
+                                    <td>Logistics Received:<br/>Date:</td>
+                                    <td>Warehouse Received:<br/>Date:</td>
+                                    <td>Checked by:<br/>Date:</td>
+                                </tr>
+                            </table>
+                            <div class="fine" style="margin-top:2px;">Distribution: Original-Operation/WLD / Copy 1 - Client / Copy 2 - Accounting &#160;&#160;&#8226;&#160;&#160;<strong t-out="cp[0]"/></div>
+                        </div>
+                        <div t-if="not cp[1]" class="cut"/>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

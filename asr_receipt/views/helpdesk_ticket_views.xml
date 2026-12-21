@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="helpdesk_ticket_view_form_asr" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.asr.receipt</field>
+        <field name="model">helpdesk.ticket</field>
+        
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Placed at the end of the header buttons, next to Convert to Opportunity -->
+            <xpath expr="//header" position="inside">
+                <button name="action_print_outgoing_receipt" type="object" string="Outgoing Receipt"
+                        class="btn-secondary" icon="fa-print"
+                        groups="helpdesk.group_helpdesk_user,helpdesk.group_helpdesk_manager"/>
+                <field name="asr_printed" invisible="1"/>
+            </xpath>
+            <!-- Printed status (statusbar area) -->
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-success mb-0" role="status" invisible="not asr_printed">
+                    Outgoing Receipt <strong><field name="asr_slip_no" class="oe_inline"/></strong> printed
+                    <field name="asr_print_count" class="oe_inline"/>x - last by
+                    <field name="asr_printed_by" class="oe_inline"/> on
+                    <field name="asr_printed_date" class="oe_inline"/>
+                </div>
+            </xpath>
+            <!-- Editable table between the fields and the Description tab -->
+            <xpath expr="//notebook" position="before">
+                <separator string="Outgoing Receipt Items"/>
+                <field name="asr_line_ids" nolabel="1">
+                    <list editable="bottom">
+                        <field name="sequence" widget="handle"/>
+                        <field name="product_id" options="{'no_create': True}"/>
+                        <field name="qty"/>
+                        <field name="unit"/>
+                        <field name="description"/>
+                        <field name="remarks"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+</odoo>
