@@ -11,3 +11,9 @@ access_dispatch_incentive_rate_user,dispatch.incentive.rate.user,model_dispatch_
 access_dispatch_incentive_rate_manager,dispatch.incentive.rate.manager,model_dispatch_incentive_rate,stock.group_stock_manager,1,1,1,1
 access_dispatch_incentive_rule_user,dispatch.incentive.rule.user,model_dispatch_incentive_rule,stock.group_stock_user,1,0,0,0
 access_dispatch_incentive_rule_manager,dispatch.incentive.rule.manager,model_dispatch_incentive_rule,stock.group_stock_manager,1,1,1,1
+access_dispatch_receipt_invoicing,dispatch.receipt.invoicing,model_dispatch_receipt,account.group_account_invoice,1,1,1,0
+access_dispatch_receipt_line_invoicing,dispatch.receipt.line.invoicing,model_dispatch_receipt_line,account.group_account_invoice,1,1,1,1
+access_dispatch_tag_invoicing,dispatch.tag.invoicing,model_dispatch_tag,account.group_account_invoice,1,0,0,0
+access_dispatch_region_invoicing,dispatch.region.invoicing,model_dispatch_region,account.group_account_invoice,1,0,0,0
+access_dispatch_incentive_rate_invoicing,dispatch.incentive.rate.invoicing,model_dispatch_incentive_rate,account.group_account_invoice,1,0,0,0
+access_dispatch_incentive_rule_invoicing,dispatch.incentive.rule.invoicing,model_dispatch_incentive_rule,account.group_account_invoice,1,0,0,0

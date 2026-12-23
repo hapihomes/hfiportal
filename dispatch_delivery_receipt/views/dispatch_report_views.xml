@@ -87,7 +87,7 @@
 
     <menuitem id="menu_dispatch_transactions"
               name="All Dispatch Transactions"
-              parent="menu_dispatch_delivery_root"
+              parent="account.menu_finance_reports"
               action="action_dispatch_transactions"
               sequence="5"/>
 </odoo>

@@ -1,6 +1,6 @@
 {
     'name': 'Dispatch Delivery Receipt',
-    'version': '19.0.1.13.2',
+    'version': '19.0.1.14.0',
     'category': 'Inventory/Delivery',
     'summary': 'Dispatch Delivery Receipt (DDR) sheet populated from delivery orders and Fleet',
     'depends': ['stock', 'sale_stock', 'fleet', 'hr', 'account'],
@@ -10,6 +10,7 @@
         'report/dispatch_receipt_report.xml',
         'views/dispatch_receipt_views.xml',
         'views/stock_picking_views.xml',
+        'views/account_move_views.xml',
         'views/dispatch_incentive_views.xml',
         'views/dispatch_report_views.xml',
         'data/incentive_data.xml',
