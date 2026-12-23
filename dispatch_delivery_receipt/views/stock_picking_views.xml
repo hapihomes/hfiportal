@@ -1,25 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Manual ASR / SI numbers on the delivery order form -->
-    <record id="view_picking_form_dispatch_numbers" model="ir.ui.view">
-        <field name="name">stock.picking.form.dispatch.numbers</field>
-        <field name="model">stock.picking</field>
-        <field name="inherit_id" ref="stock.view_picking_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="action_view_dispatch" type="object"
-                        class="oe_stat_button" icon="fa-truck"
-                        invisible="dispatch_count == 0">
-                    <field name="dispatch_count" widget="statinfo" string="Dispatch"/>
-                </button>
-            </xpath>
-            <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="si_number" invisible="picking_type_code != 'outgoing'"/>
-                <field name="asr_number" invisible="picking_type_code != 'outgoing'"/>
-            </xpath>
-        </field>
-    </record>
-
     <!-- Delivery area/region resolved from the contact's address -->
     <record id="view_partner_form_dispatch_area" model="ir.ui.view">
         <field name="name">res.partner.form.dispatch.area</field>

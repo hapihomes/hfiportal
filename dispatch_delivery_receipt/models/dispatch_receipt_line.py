@@ -34,8 +34,9 @@ class DispatchReceiptLine(models.Model):
     truck_plate = fields.Char(related='dispatch_id.truck_plate', string='Plate No.', store=True)
     company_id = fields.Many2one(related='dispatch_id.company_id', store=True)
     si_manual = fields.Char(
-        string='SI# (manual)', compute='_compute_si_manual', store=True, readonly=False,
-        help='Sales Invoice number encoded by the user. Defaults to the SI # of the delivery order.')
+        string='SI#', compute='_compute_si_manual', store=True, readonly=False,
+        help='Sales Invoice number. Defaults to the SI # encoded on the customer invoice; editable here.')
+    so_ref = fields.Char(string='SO#', compute='_compute_so_ref')
     si_ref = fields.Char(
         string='SO# / SI#', compute='_compute_si_ref', store=True)
     asr_ref = fields.Char(
@@ -109,24 +110,38 @@ class DispatchReceiptLine(models.Model):
         sales = moves.line_ids.sale_line_ids.order_id
         return [('picking_id.sale_id', 'in', sales.ids)]
 
-    @api.depends('picking_id.si_number')
+    def _posted_invoices(self):
+        """Posted customer invoices of the sale order of this line's delivery."""
+        self.ensure_one()
+        return self.picking_id.sale_id.invoice_ids.filtered(
+            lambda m: m.move_type == 'out_invoice' and m.state == 'posted')
+
+    @api.depends('picking_id.sale_id.invoice_ids.si_number',
+                 'picking_id.sale_id.invoice_ids.state')
     def _compute_si_manual(self):
         for line in self:
-            line.si_manual = line.picking_id.si_number or False
+            numbers = line._posted_invoices().mapped('si_number')
+            line.si_manual = ', '.join(sorted({n for n in numbers if n})) or False
+
+    @api.depends('picking_id.origin', 'picking_id.sale_id.name')
+    def _compute_so_ref(self):
+        for line in self:
+            line.so_ref = line.picking_id.sale_id.name or line.picking_id.origin or False
 
     @api.depends('si_manual', 'picking_id.origin', 'picking_id.sale_id.name')
     def _compute_si_ref(self):
-        """Display 'SO# / SI#': SO from the source document, SI typed manually."""
+        """Display 'SO# / SI#': SO from the source document, SI from the invoice/typed."""
         for line in self:
-            picking = line.picking_id
-            so = picking.sale_id.name or picking.origin
+            so = line.picking_id.sale_id.name or line.picking_id.origin
             parts = [p for p in (so, line.si_manual) if p]
             line.si_ref = ' / '.join(parts) or False
 
-    @api.depends('picking_id.asr_number')
+    @api.depends('picking_id.sale_id.invoice_ids.asr_number',
+                 'picking_id.sale_id.invoice_ids.state')
     def _compute_asr_ref(self):
         for line in self:
-            line.asr_ref = line.picking_id.asr_number or False
+            numbers = line._posted_invoices().mapped('asr_number')
+            line.asr_ref = ', '.join(sorted({n for n in numbers if n})) or False
 
     @api.depends('picking_id.partner_id')
     def _compute_partner_id(self):
